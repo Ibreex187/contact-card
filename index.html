@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>contact card</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body onload="getLocalContacts()">
+  <div>
+    <input type="text" id="contImg" class="form-control mb-3" placeholder="upload image">
+    <input type="text" id="contName" class="form-control mb-3" placeholder="add name ">
+    <input type="text" id="contAddy" class="form-control mb-3" placeholder="add address">
+    <input type="text" id="contPhone" class="form-control mb-3" placeholder="add phone">
+    <input type="text" id="contEmail" class="form-control mb-3" placeholder="add email">
+
+
+    <button id="addBtn" class="btn btn-primary" onclick="addButton()">Add contact</button>
+
+  </div>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    div:first-of-type {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      margin: 0 auto 40px;
+    }
+
+    #cardContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-img-top {
+      height: 200px;
+      object-fit: cover;
+    }
+    .card-body .btn {
+      width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      #cardContainer {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+        padding: 0 10px;
+      }
+
+      div:first-of-type {
+        padding: 20px;
+        margin: 0 auto 30px;
+      }
+
+      .card {
+        width: 100% !important;
+      }
+
+      .card-img-top {
+        height: 150px;
+      }
+
+      .card-body {
+        padding: 15px;
+      }
+
+      .btn {
+        font-size: 12px;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      #cardContainer {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      div:first-of-type {
+        padding: 15px;
+        max-width: 100%;
+      }
+
+      input {
+        font-size: 16px;
+      }
+
+      .card-title {
+        font-size: 16px;
+      }
+
+      .card-text {
+        font-size: 13px;
+      }
+    }
+    .card-body {
+      padding: 20px;
+      background: #f8f9fa;
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .card-text {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    input {
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+      transition: border-color 0.3s;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    #addBtn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+    }
+
+    #addBtn:hover {
+      background: linear-gradient(135deg, #5568d3 0%, #6a3f96 100%);
+    }
+  </style>
+
+  <div class=" p-3 border" id="cardContainer"></div>
+  <script>
+
+    let contArr = []
+
+    function addButton() {
+      let uploadImage = contImg.value
+      let addName = contName.value
+      let addAddress = contAddy.value
+      let addPhone = contPhone.value
+      let addEmail = contEmail.value
+      let block = true
+
+      let contactObj = {
+        uploadImage,
+        addName,
+        addAddress,
+        addPhone,
+        addEmail,
+        block,
+      }
+      //contArr.push(contactObj);
+      //console.log(contArr);
+      contImg.value == "" ||
+        contName.value == "" ||
+        contAddy.value == "" ||
+        contPhone.value == "" ||
+        contEmail.value == ""
+        ?alert("please fill all the spaces")
+        :contArr.push(contactObj);
+        
+      saveContacts()
+      //contArr.push(contactObj);
+
+      console.log(contArr)
+
+      contImg.value = ""
+      contName.value = ""
+      contAddy.value = ""
+      contPhone.value = ""
+      contEmail.value = ""
+
+      displaycards()
+
+
+    }
+
+    function displaycards() {
+      let cardContainer = document.getElementById("cardContainer");
+      cardContainer.innerHTML = ""
+
+      for (let k = 0; k < contArr.length; k++) {
+      cardContainer.innerHTML+= `<div class="card" style="width: 18rem;">
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBeuf5-aum3nGC0Yq_Rd94Cy2sQizdrRuO3A&s" class="card-img-top" alt="...">
+  <div class="card-body">
+    <h5 class="card-title">${contArr[k].addName}</h5>
+    <p class="card-text">${contArr[k].addAddress}</p>
+    <p class="card-text">${contArr[k].addPhone}</p>
+    <p class="card-text">${contArr[k].addEmail}</p>
+    <button onclick="blkUss(${k})"  class= 'btn ${contArr[k].block?'btn-danger':'btn-success'}'>${contArr[k].block?"blocked":"unblocked"}</button>
+    <div class="gap-2 m-2 d-flex"><button class="btn btn-danger" onclick="deletethis(${k})">Del</button><button class="btn btn-success" onclick="editthis(${k})">Edit</button></div>
+    
+    
+    
+  </div>
+</div>`
+    //<div class="gap-2 m-2 d-flex"><button class="btn btn-danger" onclick={deletethis(${k})}>Del</button><button class="btn btn-success"   onclick={editthis(${k})}>Edit</button></div>
+
+        //<a href="#" class="btn btn-primary">Go somewhere</a>
+      }
+    }
+
+    function deletethis(some) {
+      let isDelete = confirm("are you sure you want to delete this contact?")
+      if (isDelete) {
+        contArr.splice(some, 1)
+        console.log(contArr)
+        // cardContainer.innerHTML = ""
+        saveContacts()
+        displaycards()
+      }
+    }
+
+    function editthis(some) {
+      let newImage = prompt(`enter new item? image: ${contArr[some].uploadImage}`, contArr[some].uploadImage)
+      let newName = prompt(`enter new item? name: ${contArr[some].addName}`, contArr[some].addName)
+      let newAddress = prompt(`enter new item? title: ${contArr[some].addAddress}`, contArr[some].addAddress)
+      let newPhone = prompt(`enter new item? phone: ${contArr[some].addPhone}`, contArr[some].addPhone)
+      let newEmail = prompt(`enter new item? email: ${contArr[some].addEmail}`, contArr[some].addEmail)
+      contArr.splice(some, 1, { uploadImage: newImage ? newImage : contArr[some].uploadImage, addName: newName ? newName : contArr[some].addName, addAddress: newAddress ? newAddress : contArr[some].addAddress, addPhone: newPhone ? newPhone : contArr[some].addPhone, addEmail: newEmail ? newEmail : contArr[some].addEmail })
+      saveContacts()
+      displaycards()
+
+    }
+    function blkUss(k){
+      contArr[k].block=!contArr[k].block
+      saveContacts()
+      displaycards()
+    }
+
+    function saveContacts(){
+      let convCont=JSON.stringify(contArr)
+      localStorage.setItem('contacts',convCont)
+    }
+    function getLocalContacts(){
+      let contacts = localStorage.getItem('contacts')
+      if(contacts===null){
+        console.log('empty')
+      }else{
+        let convCont = JSON.parse(contacts)
+        contArr = convCont
+        displaycards()
+      }
+    }
+
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>
